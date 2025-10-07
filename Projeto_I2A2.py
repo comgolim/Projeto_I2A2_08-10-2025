@@ -42,7 +42,8 @@ def run_agent(df, api_key, user_question):
 
     with st.spinner("O Agente está analisando... 🧠"):
         try:
-            llm = ChatGoogleGenerativeAI(model="gemini-1.5-pro-latest", temperature=0, google_api_key=api_key)
+            # --- LINHA ALTERADA CONFORME SOLICITADO ---
+            llm = ChatGoogleGenerativeAI(model="gemini-2.5-pro", temperature=0, google_api_key=api_key)
             
             AGENT_PREFIX = """
             Você é um assistente de IA especialista em análise de dados.
@@ -89,7 +90,7 @@ except (KeyError, FileNotFoundError):
     st.error("Chave de API do Google não encontrada no Streamlit Secrets. Por favor, configure o arquivo `secrets.toml`.")
     st.stop()
 
-uploaded_file = st.file_uploader("Faça upload de um arquivo .zip", type="zip", label_visibility="collapsed")
+uploaded_file = st.file_uploader("Faça o upload do seu arquivo", type="zip", label_visibility="collapsed")
 
 if 'history' not in st.session_state:
     st.session_state.history = []
@@ -110,13 +111,11 @@ if uploaded_file:
 
 if st.session_state.df is not None:
     df = st.session_state.df
-    st.success(f"Arquivo '{selected_csv}' carregado com sucesso. Abaixo está uma amostra dos seus dados.")
+    st.success(f"Arquivo '{selected_csv}' carregado. Amostra dos dados abaixo.")
     
-    # --- EXIBE A TABELA NORMAL ---
     st.dataframe(df)
     st.divider()
 
-    # --- CAMPO ÚNICO PARA PERGUNTAS ---
     st.subheader("Faça uma pergunta sobre seus dados")
     with st.form("free_text_form", clear_on_submit=True):
         user_question = st.text_input("Sua pergunta:", placeholder="Ex: 'Qual a média da coluna X?' ou 'Gere um gráfico de barras da coluna Y'", label_visibility="collapsed")
@@ -126,10 +125,10 @@ if st.session_state.df is not None:
 else:
     st.info("Aguardando o upload de um arquivo .zip para começar.")
 
-# --- SEÇÃO DE HISTÓRICO ---
 if show_history and st.session_state.history:
     st.divider()
     st.subheader("Histórico da Análise")
     for i, exchange in enumerate(reversed(st.session_state.history)):
         with st.expander(f"Pergunta {len(st.session_state.history) - i}: {exchange['question']}"):
             st.write(exchange["answer"])
+
